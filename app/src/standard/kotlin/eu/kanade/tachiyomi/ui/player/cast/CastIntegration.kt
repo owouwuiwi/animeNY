@@ -31,7 +31,7 @@ import tachiyomi.core.common.preference.PreferenceStore
 
 internal const val GOOGLE_CAST_AVAILABLE = true
 
-internal fun stopCastServer() = LocalHttpServerService.stop()
+internal fun stopCastServer(context: Context) = LocalHttpServerService.stop(context)
 
 internal fun createPlayerCastController(
     activity: ComponentActivity,

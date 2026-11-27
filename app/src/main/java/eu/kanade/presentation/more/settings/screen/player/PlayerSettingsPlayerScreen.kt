@@ -92,7 +92,7 @@ data object PlayerSettingsPlayerScreen : SearchableSettings {
                 playerPreferences = playerPreferences,
                 basePreferences = basePreferences,
             ),
-            if (GOOGLE_CAST_AVAILABLE) getCastServerGroup(localHttpServerHolder) else null,
+            if (GOOGLE_CAST_AVAILABLE) getCastServerGroup(context, localHttpServerHolder) else null,
         )
     }
 
@@ -446,6 +446,7 @@ data object PlayerSettingsPlayerScreen : SearchableSettings {
 
     @Composable
     private fun getCastServerGroup(
+        context: Context,
         localHttpServerHolder: LocalHttpServerHolder,
     ): Preference.PreferenceGroup {
         return Preference.PreferenceGroup(
@@ -457,7 +458,7 @@ data object PlayerSettingsPlayerScreen : SearchableSettings {
                     onValueChanged = {
                         try {
                             Integer.parseInt(it)
-                            stopCastServer()
+                            stopCastServer(context)
                             true
                         } catch (e: Exception) {
                             false

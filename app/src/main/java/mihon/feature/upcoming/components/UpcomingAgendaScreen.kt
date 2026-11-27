@@ -32,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
-import eu.kanade.presentation.util.isTabletUi
+import mihon.presentation.core.util.isTabletUi
 import eu.kanade.tachiyomi.core.common.Constants
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

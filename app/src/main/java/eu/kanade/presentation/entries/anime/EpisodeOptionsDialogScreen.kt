@@ -1,6 +1,7 @@
 package eu.kanade.presentation.entries.anime
 
 import android.content.ClipData
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.slideInHorizontally
