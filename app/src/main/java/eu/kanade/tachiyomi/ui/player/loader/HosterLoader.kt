@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.player.loader
 
+import android.content.Context
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
@@ -108,8 +109,8 @@ class HosterLoader {
          * @param hosterList the list of hosters
          * @return the video, or null if no valid video was found
          */
-        suspend fun getBestVideo(source: AnimeSource, hosterList: List<Hoster>): Video? =
-            getBestHosterVideo(source, hosterList)?.second
+        suspend fun getBestVideo(context: Context, source: AnimeSource, hosterList: List<Hoster>): Video? =
+            getBestHosterVideo(context, source, hosterList)?.second
 
         /**
          * Like [getBestVideo], but also returns the hoster of the video.
@@ -120,6 +121,7 @@ class HosterLoader {
          * @param preferredStream tries one unambiguous series match before the normal order.
          */
         internal suspend fun getBestHosterVideo(
+            context: Context,
             source: AnimeSource,
             hosterList: List<Hoster>,
             preferVideo: ((Hoster, Video) -> Boolean)? = null,
@@ -130,7 +132,7 @@ class HosterLoader {
                 hosterList.singleOrNull { !it.lazy && stream.matchesHoster(it) }
             }
             val rememberedCandidates = rememberedHoster?.let {
-                loadCandidates(source, it, isExcluded)
+                loadCandidates(context, source, it, isExcluded)
             }.orEmpty()
             val rememberedIndex = preferredStream?.selectVideo(rememberedCandidates)
             if (rememberedHoster != null && rememberedIndex != null) {
@@ -144,7 +146,7 @@ class HosterLoader {
                 val candidates = if (hoster === rememberedHoster) {
                     rememberedCandidates.filterNot { it.index == rememberedIndex }
                 } else {
-                    loadCandidates(source, hoster, isExcluded)
+                    loadCandidates(context, source, hoster, isExcluded)
                 }
                 candidates.forEach { (_, candidate) ->
                     if (preferVideo != null && !preferVideo(hoster, candidate)) {
@@ -162,11 +164,12 @@ class HosterLoader {
         }
 
         private suspend fun loadCandidates(
+            context: Context,
             source: AnimeSource,
             hoster: Hoster,
             isExcluded: (Hoster, Video) -> Boolean,
         ): List<IndexedValue<Video>> {
-            val state = EpisodeLoader.loadHosterVideos(source, hoster) as? HosterState.Ready ?: return emptyList()
+            val state = EpisodeLoader.loadHosterVideos(context, source, hoster) as? HosterState.Ready ?: return emptyList()
             return state.videoList.withIndex()
                 .filter { (idx, video) -> state.videoState[idx] == Video.State.QUEUE && !isExcluded(hoster, video) }
                 .sortedByDescending { it.value.preferred }

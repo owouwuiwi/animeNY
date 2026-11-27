@@ -25,13 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.core.os.ConfigurationCompat
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
@@ -62,6 +59,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
+import mihon.core.navigation.LocalNavigator
 import java.util.Locale
 import kotlin.time.Clock
 import java.time.LocalDate as JavaLocalDate
@@ -75,11 +73,11 @@ internal fun <T> UpcomingAgendaScreen(
     entryKey: (T) -> Long,
     entryContent: @Composable (T) -> Unit,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val uriHandler = LocalUriHandler.current
     val timezone = TimeZone.currentSystemDefault()
     val today = Clock.System.now().toLocalDateTime(timezone).date
-    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     var anchor by rememberSaveable { mutableStateOf(today.toString()) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var monthView by rememberSaveable { mutableStateOf(false) }

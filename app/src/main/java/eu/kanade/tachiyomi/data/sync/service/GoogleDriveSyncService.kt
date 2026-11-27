@@ -24,13 +24,12 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
 import logcat.logcat
+import mihon.app.di.appGraph
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.IOException
 import java.util.UUID
 import java.util.zip.GZIPInputStream
@@ -41,17 +40,9 @@ class GoogleDriveSyncService(
     context: Context,
     json: Json,
     syncPreferences: SyncPreferences,
+    private val protoBuf: ProtoBuf,
     private val googleDriveService: GoogleDriveService = GoogleDriveService(context),
-    private val protoBuf: ProtoBuf = Injekt.get(),
 ) : SyncService(context, json, syncPreferences) {
-    constructor(context: Context) : this(
-        context,
-        Json {
-            encodeDefaults = true
-            ignoreUnknownKeys = true
-        },
-        Injekt.get<SyncPreferences>(),
-    )
 
     enum class DeleteSyncDataStatus {
         NOT_INITIALIZED,
@@ -208,7 +199,7 @@ class GoogleDriveService(private val context: Context) {
     companion object {
         const val REDIRECT_URI = "eu.kanade.google.oauth:/oauth2redirect"
     }
-    private val syncPreferences = Injekt.get<SyncPreferences>()
+    private val syncPreferences = context.applicationContext.appGraph.syncPreferences
 
     init {
         initGoogleDriveService()

@@ -48,7 +48,7 @@ class AnimeDownloadStorageTest {
         )
 
         mockkObject(EpisodeLoader.Companion)
-        every { EpisodeLoader.invalidateCache(any<Episode>(), source) } returns Unit
+        every { EpisodeLoader.invalidateCache(any(), any<Episode>(), source) } returns Unit
         try {
             downloader.awaitQueueRestored()
             downloader.updateQueue(listOf(blocked, following))

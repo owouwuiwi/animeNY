@@ -10,26 +10,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.source.interactor.filterSourcesByName
 import eu.kanade.presentation.browse.anime.MigrateAnimeSourceScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.components.TabSearch
-import eu.kanade.tachiyomi.ui.browse.anime.migration.anime.MigrateAnimeScreen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MigrateAnimeRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun Screen.migrateAnimeSourceTab(): TabContent {
+fun migrateAnimeSourceTab(): TabContent {
     val uriHandler = LocalUriHandler.current
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<MigrateAnimeSourceViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
@@ -56,7 +54,7 @@ fun Screen.migrateAnimeSourceTab(): TabContent {
                 hasSearchQuery = !searchQuery.isNullOrBlank(),
                 contentPadding = contentPadding,
                 onClickItem = { source ->
-                    navigator.push(MigrateAnimeScreen(source.id))
+                    navigator.push(MigrateAnimeRoute(source.id))
                 },
                 onToggleSortingDirection = viewModel::toggleSortingDirection,
                 onToggleSortingMode = viewModel::toggleSortingMode,

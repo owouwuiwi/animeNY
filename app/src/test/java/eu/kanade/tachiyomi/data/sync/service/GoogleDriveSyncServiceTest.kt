@@ -57,7 +57,7 @@ class GoogleDriveSyncServiceTest {
         val preferences = mockk<SyncPreferences> {
             every { googleDriveRefreshToken().get() } returns "test-refresh-token"
         }
-        val service = GoogleDriveSyncService(context, Json, preferences, driveService, ProtoBuf)
+        val service = GoogleDriveSyncService(context, Json, preferences, ProtoBuf, driveService)
 
         val thrown = assertThrows<IOException> {
             runBlocking { service.doSync(SyncData()) }

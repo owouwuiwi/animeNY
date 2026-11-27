@@ -680,7 +680,8 @@ class AnimeLibraryViewModel(
                 !part.value.seen && (!downloadedOnly || owner.isLocal() || isDownloaded(owner, part.value))
             }?.value
         }
-        return getEpisodesByAnimeId.await(anime.id).getNextUnseen(anime, downloadManager)
+        return getEpisodesByAnimeId.await(anime.id)
+            .getNextUnseen(anime, preferences.downloadedOnly.get(), downloadManager)
     }
 
     /**

@@ -18,14 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
-import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.entries.manga.MangaScreen
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MangaRoute
 import mihon.feature.upcoming.components.UpcomingAgendaScreen
 import mihon.feature.upcoming.manga.components.UpcomingItem
 import tachiyomi.core.common.preference.TriState
@@ -38,37 +36,34 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
 
-class UpcomingMangaScreen : Screen() {
+@Composable
+fun UpcomingMangaScreen() {
+    val navigator = LocalNavigator.current
 
-    @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
+    val viewModel = metroViewModel<UpcomingMangaViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-        val viewModel = metroViewModel<UpcomingMangaViewModel>()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-
-        when (state.dialog) {
-            is UpcomingMangaViewModel.Dialog.FilterSheet -> {
-                UpcomingFilterDialog(
-                    viewModel = viewModel,
-                )
-            }
-
-            null -> {}
-        }
-
-        UpcomingAgendaScreen(
-            title = stringResource(TLMR.strings.upcoming_manga_title),
-            days = state.days,
-            hasActiveFilters = state.hasActiveFilters,
-            onFilterClick = viewModel::showFilterDialog,
-            entryKey = { it.id },
-        ) { manga ->
-            UpcomingItem(
-                upcoming = manga,
-                onClick = { navigator.push(MangaScreen(manga.id)) },
+    when (state.dialog) {
+        is UpcomingMangaViewModel.Dialog.FilterSheet -> {
+            UpcomingFilterDialog(
+                viewModel = viewModel,
             )
         }
+
+        null -> {}
+    }
+
+    UpcomingAgendaScreen(
+        title = stringResource(TLMR.strings.upcoming_manga_title),
+        days = state.days,
+        hasActiveFilters = state.hasActiveFilters,
+        onFilterClick = viewModel::showFilterDialog,
+        entryKey = { it.id },
+    ) { manga ->
+        UpcomingItem(
+            upcoming = manga,
+            onClick = { navigator.push(MangaRoute(manga.id)) },
+        )
     }
 }
 

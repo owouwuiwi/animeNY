@@ -3,23 +3,21 @@ package eu.kanade.tachiyomi.ui.category.anime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.model.rememberScreenModel
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.CategoryScreen
 import eu.kanade.presentation.category.components.CategoryCreateDialog
 import eu.kanade.presentation.category.components.CategoryDeleteDialog
 import eu.kanade.presentation.category.components.CategoryParentDialog
 import eu.kanade.presentation.category.components.CategoryRenameDialog
 import eu.kanade.presentation.components.TabContent
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
-fun Screen.animeCategoryTab(): TabContent {
-    val navigator = LocalNavigator.currentOrThrow
-    val screenModel = rememberScreenModel { AnimeCategoryScreenModel() }
+fun animeCategoryTab(): TabContent {
+    val navigator = LocalNavigator.current
+    val screenModel = metroViewModel<AnimeCategoryScreenModel>()
 
     val state by screenModel.state.collectAsStateWithLifecycle()
 

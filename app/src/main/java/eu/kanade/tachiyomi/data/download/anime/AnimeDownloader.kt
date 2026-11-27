@@ -427,7 +427,7 @@ class AnimeDownloader(
             }
 
             if (!isDownloadSuccessful(download, tmpDir)) {
-                EpisodeLoader.invalidateCache(download.episode, download.source)
+                EpisodeLoader.invalidateCache(context, download.episode, download.source)
                 download.status = AnimeDownload.State.ERROR
                 return
             }
@@ -459,7 +459,7 @@ class AnimeDownloader(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             logcat(LogPriority.ERROR, error)
-            EpisodeLoader.invalidateCache(download.episode, download.source)
+            EpisodeLoader.invalidateCache(context, download.episode, download.source)
             download.status = AnimeDownload.State.ERROR
             notifier.onError(
                 error.message,
@@ -474,7 +474,7 @@ class AnimeDownloader(
         download: AnimeDownload,
         failedVideos: Set<Pair<String, String>>,
     ): Pair<Hoster, Video> {
-        val hosters = EpisodeLoader.getHosters(download.episode, download.anime, download.source)
+        val hosters = EpisodeLoader.getHosters(context, download.episode, download.anime, download.source)
         if (hosters.isEmpty()) {
             throw Exception(context.stringResource(AYMR.strings.video_list_empty_error))
         }
@@ -490,6 +490,7 @@ class AnimeDownloader(
             null
         }
         return HosterLoader.getBestHosterVideo(
+            context = context,
             source = download.source,
             hosterList = hosters,
             preferVideo = preferVideo,
@@ -718,7 +719,7 @@ class AnimeDownloader(
         filename: String,
     ) {
         val video = download.video!!
-        if (!TorrentServerService.start()) {
+        if (!TorrentServerService.start(context)) {
             throw IOException(context.stringResource(TLMR.strings.torrent_server_unavailable))
         }
         if (video.videoUrl.startsWith(torrentServerApi.hostUrl)) {

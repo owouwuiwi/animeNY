@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.ui.player.loader
 
+import android.content.Context
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterState
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -65,6 +67,7 @@ class HosterLoaderTest {
 
     @Test
     fun `automatic downloads try the remembered release before the source default`() = runTest {
+        val context = mockk<Context>()
         val source = StubAnimeSource(1, "en", "Source")
         val default = video("default", preferred = true)
         val preferred = Video(videoUrl = "magnet:?wanted", videoTitle = "[Group] Series 02 (1080p)")
@@ -77,10 +80,10 @@ class HosterLoaderTest {
             Hoster(hosterName = "Torrents", videoList = listOf(preferred)),
         )
 
-        val match = HosterLoader.getBestHosterVideo(source, hosters, preferredStream = stream)
+        val match = HosterLoader.getBestHosterVideo(context, source, hosters, preferredStream = stream)
         assertEquals(preferred.videoUrl, match?.second?.videoUrl)
 
-        val fallback = HosterLoader.getBestHosterVideo(source, hosters, preferredStream = stream) { _, video ->
+        val fallback = HosterLoader.getBestHosterVideo(context, source, hosters, preferredStream = stream) { _, video ->
             video.videoUrl == preferred.videoUrl
         }
         assertEquals(default.videoUrl, fallback?.second?.videoUrl)
@@ -88,6 +91,7 @@ class HosterLoaderTest {
 
     @Test
     fun `ambiguous and disabled remembered providers keep the original download order`() = runTest {
+        val context = mockk<Context>()
         val source = StubAnimeSource(1, "en", "Source")
         val default = video("default")
         val preferred = video("wanted")
@@ -97,7 +101,7 @@ class HosterLoaderTest {
         val ambiguous = wanted.copy(videoList = listOf(preferred, preferred.copy(videoUrl = "magnet:?other")))
 
         for (second in listOf(ambiguous, wanted.copy(lazy = true))) {
-            val match = HosterLoader.getBestHosterVideo(source, listOf(first, second), preferredStream = stream)
+            val match = HosterLoader.getBestHosterVideo(context, source, listOf(first, second), preferredStream = stream)
             assertEquals(default.videoUrl, match?.second?.videoUrl)
         }
     }

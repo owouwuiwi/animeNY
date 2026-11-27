@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.player
 
-import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -10,64 +9,47 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.track.anime.model.toDbTrack
 import eu.kanade.domain.track.anime.service.DelayedAnimeTrackingUpdateJob
-import eu.kanade.domain.track.anime.store.DelayedAnimeTrackingStore
-import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.data.connections.discord.DISCORD_PRESENCE_AVAILABLE
 import eu.kanade.tachiyomi.data.connections.discord.PlayerData
 import eu.kanade.tachiyomi.data.connections.discord.discordPresence
-import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.track.AnimeTracker
-import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.anime.isNsfw
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.loader.EpisodeLoader
 import eu.kanade.tachiyomi.ui.player.loader.HosterLoader
-import eu.kanade.tachiyomi.ui.player.settings.PlayerPreferences
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.download.service.DownloadPreferences
-import tachiyomi.domain.entries.anime.interactor.GetAnime
 import tachiyomi.domain.entries.anime.model.Anime
-import tachiyomi.domain.history.anime.interactor.UpsertAnimeHistory
 import tachiyomi.domain.history.anime.model.AnimeHistoryUpdate
-import tachiyomi.domain.items.episode.interactor.GetEpisodesByAnimeId
-import tachiyomi.domain.items.episode.interactor.UpdateEpisode
 import tachiyomi.domain.items.episode.model.Episode
 import tachiyomi.domain.items.episode.model.EpisodeUpdate
 import tachiyomi.domain.items.episode.service.episodeTrackingNumbers
 import tachiyomi.domain.items.episode.service.getEpisodeSort
-import tachiyomi.domain.source.anime.service.AnimeSourceManager
-import tachiyomi.domain.track.anime.interactor.GetAnimeTracks
-import tachiyomi.domain.track.anime.interactor.InsertAnimeTrack
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.source.local.entries.anime.LocalAnimeSource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.File
 import java.util.Date
 
-class ExternalIntents {
+class ExternalIntents(context: Context) {
 
-    private val appGraph by lazy { Injekt.get<Application>().appGraph }
+    private val appContext = context.applicationContext
+    private val appGraph by lazy { appContext.appGraph }
     private val scope by lazy { appGraph.coroutineScope }
 
     /**
@@ -95,10 +77,10 @@ class ExternalIntents {
         chosenVideo: Video?,
     ): Intent? {
         if (!initAnime(animeId, episodeId)) return null
-        val hosters = EpisodeLoader.getHosters(episode, anime, source)
+        val hosters = EpisodeLoader.getHosters(context, episode, anime, source)
 
         val video = chosenVideo
-            ?: HosterLoader.getBestVideo(source, hosters)
+            ?: HosterLoader.getBestVideo(context, source, hosters)
             ?: throw Exception("Video list is empty")
 
         var videoUrl = getVideoUrl(source, context, video) ?: return null
@@ -122,7 +104,8 @@ class ExternalIntents {
                 discordPresence.setPlayerActivity(
                     context = context,
                     playerData = PlayerData(
-                        incognitoMode = source.isNsfw() || basePreferences.incognitoMode.get(),
+                        incognitoMode = source.isNsfw(appGraph.animeExtensionManager) ||
+                            basePreferences.incognitoMode.get(),
                         animeId = anime.id,
                         animeTitle = anime.ogTitle,
                         episodeNumber = episode.episodeNumber.toString(),
@@ -593,7 +576,7 @@ class ExternalIntents {
         if (!trackPreferences.autoUpdateTrack.get()) return
 
         val trackerManager = appGraph.trackerManager
-        val context = Injekt.get<Application>()
+        val context = appContext
 
         withIOContext {
             getTracks.await(anime.id)
@@ -647,7 +630,14 @@ class ExternalIntents {
     }
 
     companion object {
-        val externalIntents: ExternalIntents by lazy { ExternalIntents() }
+        @Volatile
+        private var instance: ExternalIntents? = null
+
+        fun externalIntents(context: Context): ExternalIntents {
+            return instance ?: synchronized(this) {
+                instance ?: ExternalIntents(context.applicationContext).also { instance = it }
+            }
+        }
 
         /**
          * Used to direct the [Intent] of a chosen episode to an external player.
@@ -657,7 +647,7 @@ class ExternalIntents {
          * @param episodeId the id of the episode.
          */
         suspend fun newIntent(context: Context, animeId: Long, episodeId: Long, video: Video?): Intent? {
-            return externalIntents.getExternalIntent(context, animeId, episodeId, video)
+            return externalIntents(context).getExternalIntent(context, animeId, episodeId, video)
         }
     }
 }

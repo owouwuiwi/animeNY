@@ -29,10 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import cafe.adriel.voyager.core.model.rememberScreenModel
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.FeedAddDialog
 import eu.kanade.presentation.browse.FeedAddSearchDialog
 import eu.kanade.presentation.browse.FeedDisplayOptionsDialog
@@ -43,11 +40,12 @@ import eu.kanade.presentation.browse.components.FeedSortAlphabeticallyDialog
 import eu.kanade.presentation.browse.components.SourceFeedDeleteDialog
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceScreen
-import eu.kanade.tachiyomi.ui.entries.anime.AnimeScreen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import mihon.core.navigation.AnimeRoute
+import mihon.core.navigation.BrowseAnimeSourceRoute
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.source.anime.interactor.GetRemoteAnime
 import tachiyomi.i18n.MR
@@ -56,13 +54,13 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun Screen.feedTab(active: Boolean): TabContent {
+fun feedTab(active: Boolean): TabContent {
     var section by rememberSaveable { mutableStateOf(FeedSection.ANIME) }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val visible = active && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
     val selected = when (section) {
-        FeedSection.ANIME -> animeFeedTab(rememberScreenModel { FeedScreenModel() }, visible)
-        FeedSection.MANGA -> mangaFeedTab(rememberScreenModel { MangaFeedScreenModel() }, visible)
+        FeedSection.ANIME -> animeFeedTab(metroViewModel<FeedScreenModel>(), visible)
+        FeedSection.MANGA -> mangaFeedTab(metroViewModel<MangaFeedScreenModel>(), visible)
     }
 
     return selected.copy(
@@ -111,7 +109,7 @@ private fun animeFeedTab(
     screenModel: FeedScreenModel,
     active: Boolean,
 ): TabContent {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val state by screenModel.state.collectAsState()
     val groupBySource by screenModel.sourcePreferences.feedGroupBySource.changes()
         .collectAsState(screenModel.sourcePreferences.feedGroupBySource.get())
@@ -200,7 +198,7 @@ private fun animeFeedTab(
                         onClickSavedSearch = { savedSearch, source ->
                             screenModel.sourcePreferences.lastUsedSource.set(savedSearch.source)
                             navigator.push(
-                                BrowseAnimeSourceScreen(
+                                BrowseAnimeSourceRoute(
                                     source.id,
                                     listingQuery = savedSearch.query,
                                     savedSearch = savedSearch.id,
@@ -210,7 +208,7 @@ private fun animeFeedTab(
                         onClickSource = { source ->
                             screenModel.sourcePreferences.lastUsedSource.set(source.id)
                             navigator.push(
-                                BrowseAnimeSourceScreen(
+                                BrowseAnimeSourceRoute(
                                     source.id,
                                     // KMK -->
                                     listingQuery = if (!source.supportsLatest) {
@@ -230,14 +228,14 @@ private fun animeFeedTab(
                             scope.launchIO {
                                 val manga = screenModel.networkToLocalAnime.getLocal(it)
                                 // KMK <--
-                                navigator.push(AnimeScreen(manga.id, true))
+                                navigator.push(AnimeRoute(manga.id, true))
                             }
                         },
                         // KMK -->
                         onLongClickManga = {
                             scope.launchIO {
                                 val manga = screenModel.networkToLocalAnime.getLocal(it)
-                                navigator.push(AnimeScreen(manga.id, true))
+                                navigator.push(AnimeRoute(manga.id, true))
                             }
                         },
                         // KMK <--

@@ -649,7 +649,8 @@ class MangaLibraryViewModel(
                 !part.value.read && (!downloadedOnly || owner.isLocal() || isDownloaded(owner, part.value))
             }?.value
         }
-        return getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true).getNextUnread(manga, downloadManager)
+        return getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
+            .getNextUnread(manga, preferences.downloadedOnly.get(), downloadManager)
     }
 
     /**

@@ -36,8 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.FeedDisplayOptionsDialog
 import eu.kanade.presentation.browse.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.GlobalSearchLoadingResultItem
@@ -48,11 +46,12 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.tachiyomi.source.CatalogueSource
-import eu.kanade.tachiyomi.ui.browse.manga.source.browse.BrowseMangaSourceScreen
-import eu.kanade.tachiyomi.ui.entries.manga.MangaScreen
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import mihon.core.navigation.BrowseMangaSourceRoute
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MangaRoute
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.entries.manga.model.asMangaCover
 import tachiyomi.domain.source.manga.interactor.GetRemoteManga
@@ -74,7 +73,7 @@ internal fun mangaFeedTab(screenModel: MangaFeedScreenModel, active: Boolean): T
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showFeedDisplayOptions by rememberSaveable { mutableStateOf(false) }
     var removingSource by rememberSaveable { mutableStateOf<Long?>(null) }
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val openError = stringResource(MR.strings.unknown_error)
 
@@ -103,7 +102,7 @@ internal fun mangaFeedTab(screenModel: MangaFeedScreenModel, active: Boolean): T
                 contentPadding = contentPadding,
                 onOpenSource = { source ->
                     navigator.push(
-                        BrowseMangaSourceScreen(
+                        BrowseMangaSourceRoute(
                             source.id,
                             if (source.supportsLatest) GetRemoteManga.QUERY_LATEST else GetRemoteManga.QUERY_POPULAR,
                         ),
@@ -113,7 +112,7 @@ internal fun mangaFeedTab(screenModel: MangaFeedScreenModel, active: Boolean): T
                     scope.launch {
                         try {
                             val local = screenModel.getLocalManga(title)
-                            navigator.push(MangaScreen(local.id, fromSource = true))
+                            navigator.push(MangaRoute(local.id, fromSource = true))
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {

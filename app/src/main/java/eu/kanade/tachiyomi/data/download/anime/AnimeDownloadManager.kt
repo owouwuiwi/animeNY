@@ -158,7 +158,7 @@ class AnimeDownloadManager(
                     }
                     if (published) {
                         cache.addEpisode(baseName, animeDir, anime)
-                        EpisodeLoader.invalidateCache(episode, source)
+                        EpisodeLoader.invalidateCache(context, episode, source)
                         DiskUtil.createNoMediaFile(animeDir, context)
                     }
                     published

@@ -1,6 +1,9 @@
 // AM (CONNECTIONS) -->
 package eu.kanade.presentation.more.settings.screen
 
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
@@ -40,25 +43,30 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.connections.ConnectionsService
 import eu.kanade.tachiyomi.ui.setting.connections.DiscordLoginActivity
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.serialization.Serializable
+import mihon.core.navigation.SettingsDiscordAccountsRoute
+import mihon.app.di.appGraph
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
-internal val connectionsSettingsScreen: SearchableSettings? get() = SettingsConnectionsScreen
+internal val connectionsSettingsScreen: SearchableSettings = SettingsConnectionsScreen
 
-object SettingsConnectionsScreen : SearchableSettings {
+internal fun EntryProviderScope<NavKey>.connectionsSettingsEntry() {
+    entry<SettingsConnectionsScreen> { SettingsConnectionsScreen.Content() }
+    entry<SettingsDiscordAccountsRoute> { DiscordAccountsScreen() }
+}
+
+@Serializable
+data object SettingsConnectionsScreen : SearchableSettings {
 
     @ReadOnlyComposable
     @Composable
@@ -68,8 +76,8 @@ object SettingsConnectionsScreen : SearchableSettings {
     @Composable
     override fun getPreferences(): List<Preference> {
         val context = LocalContext.current
-        val navigator = LocalNavigator.currentOrThrow
-        val connectionsManager = remember { Injekt.get<ConnectionsManager>() }
+        val navigator = LocalNavigator.current
+        val connectionsManager = remember { context.appGraph.connectionsManager }
 
         var dialog by remember { mutableStateOf<Any?>(null) }
         dialog?.run {
@@ -248,7 +256,7 @@ internal fun ConnectionsLogoutDialog(
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = {

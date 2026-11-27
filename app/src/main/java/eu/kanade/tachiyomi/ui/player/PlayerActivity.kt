@@ -42,7 +42,6 @@ import android.os.Bundle
 import android.os.Process
 import android.util.Rational
 import android.view.KeyEvent
-import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.enableEdgeToEdge
@@ -101,9 +100,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -112,6 +109,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import mihon.app.di.AppGraph
+import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.PreferenceStore
@@ -120,12 +118,9 @@ import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -150,15 +145,12 @@ class PlayerActivity : BaseActivity() {
 
     @Inject private lateinit var audioPreferences: AudioPreferences
 
-
     @Inject private lateinit var networkPreferences: NetworkPreferences
 
     @Inject private lateinit var subtitlePreferences: SubtitlePreferences
 
     @Inject private lateinit var preferenceStore: PreferenceStore
     private val castController by lazy { createPlayerCastController(this, preferenceStore) }
-
-    @Inject private lateinit var storageManager: StorageManager
 
     @Inject private lateinit var torrentServerApi: TorrentServerApi
 
@@ -1249,7 +1241,7 @@ class PlayerActivity : BaseActivity() {
             val playbackId = viewModel.playbackId
             lifecycleScope.launchIO {
                 try {
-                    if (TorrentServerService.start()) {
+                    if (TorrentServerService.start(this@PlayerActivity)) {
                         torrentLinkHandler(video.videoUrl, video.videoTitle, videoOptions, playbackId)
                     } else {
                         viewModel.onPlaybackError(playbackId, stringResource(TLMR.strings.torrent_server_unavailable))
@@ -1610,7 +1602,12 @@ class PlayerActivity : BaseActivity() {
                     discordPresence.setPlayerActivity(
                         context = this@PlayerActivity,
                         PlayerData(
-                            incognitoMode = viewModel.currentSource.value?.isNsfw() == true || viewModel.incognitoMode,
+                            incognitoMode =
+                            viewModel.currentSource.value?.isNsfw(
+                                this@PlayerActivity.appGraph.animeExtensionManager,
+                            ) ==
+                                true ||
+                                viewModel.incognitoMode,
                             animeId = anime.id,
                             animeTitle = anime.ogTitle,
                             thumbnailUrl = anime.thumbnailUrl ?: "",
