@@ -16,7 +16,7 @@ class SyncServiceTest {
         json = Json,
         syncPreferences = mockk { every { uniqueDeviceID() } returns "test" },
     ) {
-        override suspend fun doSync(syncData: SyncData): Backup? = error("Network sync is unused in this test")
+        override suspend fun doSync(syncData: SyncData): SyncUpload? = error("Network sync is unused in this test")
 
         fun merge(local: BackupChapter, remote: BackupChapter): BackupChapter {
             return mergeSyncData(syncData(local), syncData(remote)).backup!!.backupManga.single().chapters.single()
