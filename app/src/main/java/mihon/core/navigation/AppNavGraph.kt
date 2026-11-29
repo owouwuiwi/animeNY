@@ -77,6 +77,7 @@ import eu.kanade.tachiyomi.ui.entries.merge.CombinedEntriesScreen
 import eu.kanade.tachiyomi.ui.history.HistoriesTab
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.library.anime.AnimeLibraryTab
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibraryTab
 import eu.kanade.tachiyomi.ui.more.NetworkStreamScreen
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
@@ -107,6 +108,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
             route.sourceId,
             route.url,
         )
+    }
+    entry<TopLevelRoute.AnimeLibrary> {
+        AnimeLibraryTab()
     }
     entry<TopLevelRoute.MangaLibrary> {
         MangaLibraryTab()
